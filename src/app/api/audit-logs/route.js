@@ -18,10 +18,10 @@ export async function GET(request) {
       ...(query.search
         ? {
             OR: [
-              { propertyCode: { contains: query.search } },
-              { propertyTitle: { contains: query.search } },
-              { actorName: { contains: query.search } },
-              { summary: { contains: query.search } },
+              { propertyCode: { contains: query.search, mode: 'insensitive' } },
+              { propertyTitle: { contains: query.search, mode: 'insensitive' } },
+              { actorName: { contains: query.search, mode: 'insensitive' } },
+              { summary: { contains: query.search, mode: 'insensitive' } },
             ],
           }
         : {}),

@@ -29,7 +29,14 @@ const SAMPLE_PROPERTIES = [
   { code: 'PROP-124', title: 'Hauz Khas Courtyard Office', listingType: 'RENT', propertyType: 'COMMERCIAL', status: 'AVAILABLE', city: 'Delhi', locality: 'Hauz Khas', price: 135000, areaSqFt: 1600, bedrooms: 0, agentName: 'Simran Kaur', ownerName: 'Arjun Khanna', isFeatured: false },
 ];
 
-export async function seedDatabase(prisma = defaultPrisma) {
+export async function seedDatabase(prisma = defaultPrisma, options = {}) {
+  if (options.ifEmpty) {
+    const existingCount = await prisma.property.count();
+    if (existingCount > 0) {
+      return { skipped: true, existingCount };
+    }
+  }
+
   await prisma.auditLog.deleteMany();
   await prisma.property.deleteMany();
 
@@ -103,7 +110,8 @@ const isDirectRun =
   process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 
 if (isDirectRun) {
-  seedDatabase()
+  const ifEmpty = process.argv.includes('--if-empty');
+  seedDatabase(defaultPrisma, { ifEmpty })
     .then((summary) => {
       console.log('Real Estate database seeded:', summary);
     })

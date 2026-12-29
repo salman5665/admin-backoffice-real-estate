@@ -37,12 +37,12 @@ export async function GET(request) {
       ...(query.search
         ? {
             OR: [
-              { code: { contains: query.search } },
-              { title: { contains: query.search } },
-              { city: { contains: query.search } },
-              { locality: { contains: query.search } },
-              { agentName: { contains: query.search } },
-              { ownerName: { contains: query.search } },
+              { code: { contains: query.search, mode: 'insensitive' } },
+              { title: { contains: query.search, mode: 'insensitive' } },
+              { city: { contains: query.search, mode: 'insensitive' } },
+              { locality: { contains: query.search, mode: 'insensitive' } },
+              { agentName: { contains: query.search, mode: 'insensitive' } },
+              { ownerName: { contains: query.search, mode: 'insensitive' } },
             ],
           }
         : {}),
