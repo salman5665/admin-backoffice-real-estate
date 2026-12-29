@@ -29,6 +29,10 @@ export async function GET(request) {
 
     const query = listPropertiesQuerySchema.parse(rawParams);
 
+    const isSqlite = process.env.DATABASE_URL?.startsWith('file:');
+    const textContains = (value) =>
+      isSqlite ? { contains: value } : { contains: value, mode: 'insensitive' };
+
     const where = {
       ...(query.status ? { status: query.status } : {}),
       ...(query.listingType ? { listingType: query.listingType } : {}),
@@ -37,12 +41,12 @@ export async function GET(request) {
       ...(query.search
         ? {
             OR: [
-              { code: { contains: query.search, mode: 'insensitive' } },
-              { title: { contains: query.search, mode: 'insensitive' } },
-              { city: { contains: query.search, mode: 'insensitive' } },
-              { locality: { contains: query.search, mode: 'insensitive' } },
-              { agentName: { contains: query.search, mode: 'insensitive' } },
-              { ownerName: { contains: query.search, mode: 'insensitive' } },
+              { code: textContains(query.search) },
+              { title: textContains(query.search) },
+              { city: textContains(query.search) },
+              { locality: textContains(query.search) },
+              { agentName: textContains(query.search) },
+              { ownerName: textContains(query.search) },
             ],
           }
         : {}),

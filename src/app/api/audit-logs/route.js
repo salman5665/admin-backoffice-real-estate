@@ -12,16 +12,20 @@ export async function GET(request) {
 
     const query = listAuditLogsQuerySchema.parse(rawParams);
 
+    const isSqlite = process.env.DATABASE_URL?.startsWith('file:');
+    const textContains = (value) =>
+      isSqlite ? { contains: value } : { contains: value, mode: 'insensitive' };
+
     const where = {
       ...(query.action ? { action: query.action } : {}),
       ...(query.entityId ? { entityId: query.entityId } : {}),
       ...(query.search
         ? {
             OR: [
-              { propertyCode: { contains: query.search, mode: 'insensitive' } },
-              { propertyTitle: { contains: query.search, mode: 'insensitive' } },
-              { actorName: { contains: query.search, mode: 'insensitive' } },
-              { summary: { contains: query.search, mode: 'insensitive' } },
+              { propertyCode: textContains(query.search) },
+              { propertyTitle: textContains(query.search) },
+              { actorName: textContains(query.search) },
+              { summary: textContains(query.search) },
             ],
           }
         : {}),
