@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum ListingType {
+  RENT
+  SALE
+}
+
+enum PropertyType {
+  APARTMENT
+  VILLA
+  COMMERCIAL
+  PLOT
+}
+
+enum PropertyStatus {
+  AVAILABLE
+  UNDER_OFFER
+  RENTED
+  SOLD
+  ARCHIVED
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  BULK_STATUS_UPDATE
+  BULK_ARCHIVE
+  DELETE
+}
+
+model Property {
+  id           String         @id @default(cuid())
+  code         String         @unique
+  title        String
+  listingType  ListingType    @map("listing_type")
+  propertyType PropertyType   @map("property_type")
+  status       PropertyStatus @default(AVAILABLE)
+  city         String
+  locality     String
+  price        Int
+  areaSqFt     Int            @map("area_sq_ft")
+  bedrooms     Int            @default(0)
+  agentName    String         @map("agent_name")
+  ownerName    String         @map("owner_name")
+  isFeatured   Boolean        @default(false) @map("is_featured")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  auditLogs AuditLog[]
+
+  @@index([status])
+  @@index([listingType])
+  @@index([city])
+  @@index([createdAt])
+  @@map("properties")
+}
+
+model AuditLog {
+  id            String      @id @default(cuid())
+  entityType    String      @default("PROPERTY") @map("entity_type")
+  entityId      String?     @map("entity_id")
+  propertyCode  String      @map("property_code")
+  propertyTitle String      @map("property_title")
+  action        AuditAction
+  actorName     String      @map("actor_name")
+  actorRole     String      @default("ADMIN") @map("actor_role")
+  summary       String
+  changesJson   String?     @map("changes_json")
+  createdAt     DateTime    @default(now()) @map("created_at")
+
+  property Property? @relation(fields: [entityId], references: [id], onDelete: SetNull)
+
+  @@index([entityId, createdAt])
+  @@index([action, createdAt])
+  @@map("audit_logs")
+}
